@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>ClaudeUsageMeter</AssemblyName>
+    <RootNamespace>ClaudeUsageMeter</RootNamespace>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- logo.png: dùng cho icon khay. app.ico: icon exe + icon cửa sổ (pack URI). -->
+    <EmbeddedResource Include="Assets\logo.png" LogicalName="logo.png" />
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+</Project>

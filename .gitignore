@@ -1,0 +1,14 @@
+# build
+bin/
+obj/
+dist/
+*.user
+.vs/
+
+# cấu hình & dữ liệu cá nhân: không đưa lên git
+.env
+.env.*
+!.env.example
+settings.json
+*.local.json
+selftest*.txt

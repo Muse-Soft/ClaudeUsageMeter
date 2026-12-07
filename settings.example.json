@@ -1,0 +1,23 @@
+{
+  "Language": "auto",
+  "RefreshMinutes": 10,
+  "Topmost": true,
+  "BackgroundOpacity": 0.55,
+  "AutoHideFullscreen": true,
+  "AlertsEnabled": true,
+  "AlertOnReset": true,
+  "AlertThresholds": [75, 90],
+  "ClaudePath": null,
+  "Accounts": [
+    {
+      "Name": null,
+      "ConfigDir": null,
+      "BillingDay": 9
+    },
+    {
+      "Name": "Work",
+      "ConfigDir": "C:\\path\\to\\another\\claude-config-dir",
+      "BillingDay": 15
+    }
+  ]
+}
