@@ -180,10 +180,11 @@ public static class UsageClient
 
     static readonly string[] Months = { "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec" };
 
-    /// <summary>Phân tích "Dec 7, 5:20am", "5:20am", "Dec 11, 12am" (kèm tên múi giờ IANA).</summary>
+    /// <summary>Phân tích "Dec 7, 5:20am", "5:20am", "Dec 11, 12am", "Jan 1, 2027, 12am" (kèm tên múi giờ IANA).
+    /// CLI chỉ ghi năm khi mốc reset rơi sang năm khác.</summary>
     public static DateTimeOffset? ParseReset(string s, string? tzName, DateTimeOffset now)
     {
-        var m = Regex.Match(s, @"^(?:(?<mon>[A-Za-z]{3})[A-Za-z]*\.?[ \t]+(?<day>\d{1,2}),?[ \t]+)?(?<h>\d{1,2})(?::(?<m>\d{2}))?[ \t]*(?<ap>am|pm)$", RegexOptions.IgnoreCase);
+        var m = Regex.Match(s, @"^(?:(?<mon>[A-Za-z]{3})[A-Za-z]*\.?[ \t]+(?<day>\d{1,2}),?[ \t]+(?:(?<y>\d{4}),?[ \t]+)?)?(?<h>\d{1,2})(?::(?<m>\d{2}))?[ \t]*(?<ap>am|pm)$", RegexOptions.IgnoreCase);
         if (!m.Success) return null;
 
         TimeZoneInfo tz = TimeZoneInfo.Local;
@@ -203,8 +204,11 @@ public static class UsageClient
             int mon = Array.IndexOf(Months, m.Groups["mon"].Value.ToLowerInvariant()) + 1;
             if (mon == 0) return null;
             int day = int.Parse(m.Groups["day"].Value);
-            dt = new DateTime(nowTz.Year, mon, Math.Min(day, DateTime.DaysInMonth(nowTz.Year, mon)), h, min, 0);
-            if (dt < nowTz.AddDays(-1)) dt = dt.AddYears(1);
+            bool hasYear = m.Groups["y"].Success;
+            int year = hasYear ? int.Parse(m.Groups["y"].Value) : nowTz.Year;
+            if (year < 1 || year > 9999) return null;
+            dt = new DateTime(year, mon, Math.Min(day, DateTime.DaysInMonth(year, mon)), h, min, 0);
+            if (!hasYear && dt < nowTz.AddDays(-1)) dt = dt.AddYears(1);
         }
         else
         {

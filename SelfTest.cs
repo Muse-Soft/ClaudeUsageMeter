@@ -32,6 +32,9 @@ static class SelfTest
         var s2 = UsageClient.Parse("Current session: 3% used · resets 9pm (UTC)\nCurrent week (all models): 1% used\n", now);
         Check("parse time-only reset", s2.Session?.ResetAt == new DateTimeOffset(2026, 12, 7, 21, 0, 0, utc));
         Check("parse missing reset", s2.Week is { Percent: 1, ResetAt: null });
+        var s3 = UsageClient.Parse("Current week (all models): 7% used · day 2 of 7 · resets Jan 1, 2027, 12am (UTC)\n", new DateTimeOffset(2026, 12, 26, 20, 0, 0, utc));
+        Check("parse reset có ghi năm", s3.Week?.ResetAt == new DateTimeOffset(2027, 1, 1, 0, 0, 0, utc));
+        Check("parse reset có năm và phút", UsageClient.ParseReset("Jan 2, 2027, 1:30pm", "UTC", new DateTimeOffset(2026, 12, 31, 20, 0, 0, utc)) == new DateTimeOffset(2027, 1, 2, 13, 30, 0, utc));
         Check("parse year rollover", UsageClient.ParseReset("Jan 2, 1:00am", "UTC", new DateTimeOffset(2026, 12, 31, 20, 0, 0, utc)) == new DateTimeOffset(2027, 1, 2, 1, 0, 0, utc));
         var el = snap.Session!.ElapsedFraction(now);
         Check("elapsed fraction", el is { } e && Math.Abs(e - (1 - 80.0 / 300)) < 1e-6, el?.ToString("0.0000") ?? "null");
