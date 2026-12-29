@@ -10,6 +10,12 @@ using System.Threading.Tasks;
 
 namespace ClaudeUsageMeter;
 
+/// <summary>CLI chạy được nhưng chưa đăng nhập.</summary>
+public sealed class NotSignedInException : Exception
+{
+    public NotSignedInException(string message) : base(message) { }
+}
+
 /// <summary>Gọi `claude -p "/usage"` và phân tích kết quả.</summary>
 public static class UsageClient
 {
@@ -129,18 +135,25 @@ public static class UsageClient
         if (snap.Session is null && snap.Week is null)
         {
             // Thư mục chưa đăng nhập: /usage chỉ in "Estimated cost..." thay vì hạn mức.
-            try
-            {
-                var auth = await AuthStatusAsync(exe, configDir);
-                if (!auth.LoggedIn) throw new InvalidDataException(Loc.T("err.nologin"));
-            }
-            catch (InvalidDataException) { throw; }
+            bool signedOut = false;
+            try { signedOut = !(await AuthStatusAsync(exe, configDir)).LoggedIn; }
             catch { }
+            if (signedOut) throw new NotSignedInException(Loc.T("err.nologin"));
             var msg = (stdout + "\n" + stderr).Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0);
             throw new InvalidDataException(Loc.T("err.parse") + (msg is null ? "" : ": " + msg));
         }
         return snap;
     }
+
+    /// <summary>Khoá chuỗi ngắn cho dòng trạng thái; thông báo đầy đủ nằm ở tooltip.</summary>
+    public static string StatusKey(Exception ex) => ex switch
+    {
+        NotSignedInException => "st.nologin",
+        FileNotFoundException => "st.noclaude",
+        TimeoutException => "st.timeout",
+        InvalidDataException => "st.noread",
+        _ => "st.err",
+    };
 
     public sealed record AuthInfo(bool LoggedIn, string? Email);
 

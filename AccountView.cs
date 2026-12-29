@@ -43,6 +43,7 @@ public sealed class AccountView
 
     public UsageSnapshot? Snap;
     public string? Error;
+    public string ErrorKey = "st.err";
 
     public AccountView(AccountConfig cfg)
     {

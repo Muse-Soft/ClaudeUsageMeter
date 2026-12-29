@@ -101,7 +101,7 @@ static class SelfTest
                     var auth = UsageClient.AuthStatusAsync(exe, empty).GetAwaiter().GetResult();
                     Check("CLAUDE_CONFIG_DIR trống: chưa đăng nhập", !auth.LoggedIn);
                     try { UsageClient.FetchAsync(exe, empty).GetAwaiter().GetResult(); Check("CLAUDE_CONFIG_DIR trống: báo lỗi", false, "không ném lỗi"); }
-                    catch (InvalidDataException ex) { Check("CLAUDE_CONFIG_DIR trống: báo lỗi", ex.Message == Loc.T("err.nologin"), ex.Message); }
+                    catch (NotSignedInException ex) { Check("CLAUDE_CONFIG_DIR trống: báo lỗi", UsageClient.StatusKey(ex) == "st.nologin", ex.Message); }
                 }
                 finally { try { Directory.Delete(empty, true); } catch { } }
             }

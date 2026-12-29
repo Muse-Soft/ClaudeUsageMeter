@@ -11,10 +11,11 @@ public static class Program
     {
         EnvFile.Load();
         if (args.Length >= 2 && args[0] == "--snapshot")
-        {   // --snapshot out.png [lang] [accounts] [bgOpacity]
+        {   // --snapshot out.png [lang] [accounts] [bgOpacity] [errorKey]
             MainWindow.SaveDemoSnapshot(args[1], args.Length > 2 ? args[2] : "en",
                 args.Length > 3 ? int.Parse(args[3]) : 2,
-                args.Length > 4 ? double.Parse(args[4], System.Globalization.CultureInfo.InvariantCulture) : 0.9);
+                args.Length > 4 ? double.Parse(args[4], System.Globalization.CultureInfo.InvariantCulture) : 0.9,
+                args.Length > 5 ? args[5] : null);
             return 0;
         }
         if (args.Length >= 2 && args[0] == "--selftest")

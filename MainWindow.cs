@@ -119,7 +119,7 @@ public sealed class MainWindow : Window
 
     // ---------------- Snapshot (dữ liệu giả) ----------------
     /// <summary>Render widget với dữ liệu minh hoạ ra PNG (không cần màn hình, không đụng cấu hình thật).</summary>
-    public static void SaveDemoSnapshot(string path, string lang, int accounts, double bgOpacity)
+    public static void SaveDemoSnapshot(string path, string lang, int accounts, double bgOpacity, string? errorKey = null)
     {
         var now = DateTimeOffset.Now;
         UsageSnapshot Snap(double sp, TimeSpan sRemain, double wp, TimeSpan wRemain) => new(
@@ -130,6 +130,7 @@ public sealed class MainWindow : Window
 
         var w = new MainWindow(st, true);
         w._freshOnce = true;
+        if (errorKey != null) foreach (var a in w._accounts) { a.Error = errorKey; a.ErrorKey = errorKey; }
         w.RenderAll();
         var f = w._frame;
         f.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -224,7 +225,7 @@ public sealed class MainWindow : Window
         {
             string exe;
             try { exe = FindExe(); }
-            catch (Exception ex) { _claudePath = null; allOk = false; foreach (var a in _accounts) a.Error = ex.Message; return; }
+            catch (Exception ex) { _claudePath = null; allOk = false; foreach (var a in _accounts) { a.Error = ex.Message; a.ErrorKey = UsageClient.StatusKey(ex); } return; }
 
             foreach (var a in _accounts.ToList())
             {
@@ -240,7 +241,7 @@ public sealed class MainWindow : Window
                     _freshOnce = true;
                     alerts.AddRange(AlertEngine.Evaluate(a.Config, snap, _settings, Multi, a.DisplayName));
                 }
-                catch (Exception ex) { a.Error = ex.Message; allOk = false; }
+                catch (Exception ex) { a.Error = ex.Message; a.ErrorKey = UsageClient.StatusKey(ex); allOk = false; }
             }
             _settings.Save();
         }
@@ -281,7 +282,10 @@ public sealed class MainWindow : Window
         if (_busy) text = Loc.T("st.busy");
         else if (errs.Count > 0)
         {
-            text = Loc.T("st.err"); error = true;
+            // nguyên nhân ngắn gọn + lúc lấy được số liệu đang hiển thị
+            text = (Multi ? errs[0].DisplayName + ": " : "") + Loc.T(errs[0].ErrorKey); error = true;
+            if (newest != default)
+                text += " · " + newest.ToString(newest.Date == DateTimeOffset.Now.Date ? "HH:mm" : "dd/MM HH:mm");
             tip = string.Join("\n", errs.Select(a => (Multi ? a.DisplayName + ": " : "") + a.Error));
         }
         else if (newest == default) text = "";
